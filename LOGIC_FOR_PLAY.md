@@ -167,3 +167,4 @@ Queue: A, B, C. All settings as in the table above.
 4. **Forward: the third press seeks one Seek Step.** The first two presses move nothing.
 5. **Resume Points are permanent**, with a "Reset all Resume Points" button in settings.
 6. **Resume on natural advance is a setting**, "Resume when a track starts on its own", on by default.
+
