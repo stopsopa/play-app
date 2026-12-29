@@ -43,6 +43,11 @@
 #   - line with controls (move, first/last, select, exit) is always visible under the list
 #   - adapts to the size of the terminal, also when it is resized while menu is open (within 1 sec)
 #   - enter (or space) confirms current option - so just enter straight away returns the default
+#   - --space <value> (optional) gives space its own meaning: space doesn't confirm current option anymore,
+#     instead <value> is printed to stdout (exit code 0) no matter which option is selected. Only enter confirms.
+#     Made for "refresh the list" - caller builds the list again and calls the menu again.
+#     <value> is a plain string (not a file), pick one which is not a value of any option.
+#     --space-label <text> is what line with controls says about space (default "refresh")
 #   - esc cancels: nothing printed to stdout, exit code 1 (reacts after 0.2 sec, time needed to tell esc from arrows)
 #   - menu is drawn on /dev/tty and keys are read from /dev/tty, because stdout is usually captured by $(...)
 #   - when there is nobody to ask nothing is shown and the default value is returned immediately.
@@ -81,6 +86,14 @@
 #
 #   # error: "maybe" is not on the list, exit code 1
 #   /bin/bash bash/prompt/radio.sh --list <(printf 'yes: one\nno: two\n') --preselected <(echo "maybe")
+#
+#   # --space - space returns "__refresh__" (list is generated again), only enter selects
+#   while true; do
+#     RESULT="$(/bin/bash bash/prompt/radio.sh --list <(ls -1) --space "__refresh__" --space-label "refresh list")"
+#     if [[ "${RESULT}" != "__refresh__" ]]; then
+#       break
+#     fi
+#   done
 #
 #   # --list with normal file
 #   RESULT="$(/bin/bash bash/prompt/radio.sh --list options.txt)"
@@ -208,9 +221,32 @@ LIST_FILE=""
 PRESELECTED=""
 # separate flag because empty PRESELECTED is valid - empty value is allowed
 HAS_PRESELECTED="0"
+# value given with --space: printed instead of selected option when space is pressed
+SPACE_VALUE=""
+# separate flag because without --space the space key confirms current option (as enter)
+HAS_SPACE="0"
+# what line with controls says about space when --space is given
+SPACE_LABEL="refresh"
 
 while [[ "${#}" -gt 0 ]]; do
   case "${1}" in
+    --space)
+      if [[ "${#}" -lt 2 ]]; then
+        echo "${0} error: --space requires a value, usually: --space \"__refresh__\"" >&2
+        exit 1
+      fi
+      SPACE_VALUE="${2}"
+      HAS_SPACE="1"
+      shift 2
+      ;;
+    --space-label)
+      if [[ -z "${2}" ]]; then
+        echo "${0} error: --space-label requires a text, usually: --space-label \"refresh list\"" >&2
+        exit 1
+      fi
+      SPACE_LABEL="${2}"
+      shift 2
+      ;;
     -h | --help)
       usage
       exit 0
@@ -572,7 +608,11 @@ function draw {
   OUT+="${UNDER}"$'\n'
 
   # controls - always visible, no matter how the list is scrolled
-  OUT+="${GRAY} ↑/↓ move   ←/→ first/last   space or enter select   esc exit${RESET}"$'\n'
+  if [[ "${HAS_SPACE}" == "1" ]]; then
+    OUT+="${GRAY} ↑/↓ move   ←/→ first/last   space ${SPACE_LABEL}   enter select   esc exit${RESET}"$'\n'
+  else
+    OUT+="${GRAY} ↑/↓ move   ←/→ first/last   space or enter select   esc exit${RESET}"$'\n'
+  fi
 
   printf '%s' "${OUT}" >&3
 
@@ -600,8 +640,16 @@ while true; do
   fi
 
   case "${KEY}" in
-    "" | " ")
-      # enter or space - confirm current option
+    "")
+      # enter - confirm current option
+      break
+      ;;
+    " ")
+      # space - confirm current option, unless --space gave it its own value to return
+      if [[ "${HAS_SPACE}" == "1" ]]; then
+        printf '%s\n' "${SPACE_VALUE}"
+        exit 0
+      fi
       break
       ;;
     $'\033')
