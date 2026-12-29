@@ -119,6 +119,61 @@ When I told you too look into directory with multiple files be conservative - re
 
 Sometimes it seems AI is going astray and starts parsing half of the project burning through quarter of millions of tokens in the spand of few seconds where task didn't really require looking into that many files. Try to avoid that.
 
+# General Coding Style
+
+<general code logic>
+avoid negated conditions where else is present:
+
+```
+
+if ( ! condition) {
+    ... something else 1
+}
+else {
+    ... something else 2
+}
+
+```
+
+when else is present just remove NOT and swap blocks
+
+```
+
+if ( condition) {
+    ... something else 2
+}
+else {
+    ... something else 1
+}
+
+```
+
+</general code logic>
+
+# Code Documentation and Comments
+
+When creating modules, shell scripts, libraries, or other code units, document their **purpose and broader intent** in the top comment section. Include context that cannot be inferred from the code itself, such as why the code was created, what problem it solves, and its role in the bigger picture. Use multiline comments when appropriate.
+
+**Use the comment syntax native to each programming language.** Never mix comment styles across languages. For example:
+
+- Shell scripts: `#`
+- TypeScript/JavaScript: `//` or `/* ... */`
+- Other languages: follow their conventional comment syntax.
+
+**For shell scripts and executable modules**, include practical usage examples in the top comment section:
+
+- Example calls with different arguments.
+- Expected outcomes of each call.
+- Explanations of what different argument combinations do.
+
+Keep documentation concise and focused. Where possible, use a short numbered list to describe the main execution steps. Explain non-obvious behavior and design decisions, but do not describe code that is already self-explanatory.
+
+If it is unclear whether additional documentation is needed, ask before proceeding.
+
+# Leave existing comments
+
+When working with code and you encounter existing comments avoid removing it. Only when asked then you can touch it. or if you remove particular block of code (function or block or class, some unit of code) then you are allowed to remove code which had anything to do with it.
+
 ## Commands allowed to run
 
 - There are only certain classes of commands allowed to run:
@@ -184,58 +239,3 @@ When building end to end tests make sure that all elements we interact with have
 When building interactive elements. Generally when building UI make sure to always add unique data-testid to every interactive element user will be pressing, touching and any other interaction. Also all emenents you suspsect will be touched by end to end testing
 
 </end to end testing>
-
-# General Coding Style
-
-<general code logic>
-avoid negated conditions where else is present:
-
-```
-
-if ( ! condition) {
-    ... something else 1
-}
-else {
-    ... something else 2
-}
-
-```
-
-when else is present just remove NOT and swap blocks
-
-```
-
-if ( condition) {
-    ... something else 2
-}
-else {
-    ... something else 1
-}
-
-```
-
-</general code logic>
-
-# Code Documentation and Comments
-
-When creating modules, shell scripts, libraries, or other code units, document their **purpose and broader intent** in the top comment section. Include context that cannot be inferred from the code itself, such as why the code was created, what problem it solves, and its role in the bigger picture. Use multiline comments when appropriate.
-
-**Use the comment syntax native to each programming language.** Never mix comment styles across languages. For example:
-
-- Shell scripts: `#`
-- TypeScript/JavaScript: `//` or `/* ... */`
-- Other languages: follow their conventional comment syntax.
-
-**For shell scripts and executable modules**, include practical usage examples in the top comment section:
-
-- Example calls with different arguments.
-- Expected outcomes of each call.
-- Explanations of what different argument combinations do.
-
-Keep documentation concise and focused. Where possible, use a short numbered list to describe the main execution steps. Explain non-obvious behavior and design decisions, but do not describe code that is already self-explanatory.
-
-If it is unclear whether additional documentation is needed, ask before proceeding.
-
-# Leave existing comments
-
-When working with code and you encounter existing comments avoid removing it. Only when asked then you can touch it. or if you remove particular block of code (function or block or class, some unit of code) then you are allowed to remove code which had anything to do with it.
