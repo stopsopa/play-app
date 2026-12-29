@@ -1,6 +1,18 @@
 
 # Script to check installed Xcode versions, identify the active version,
 # and verify whether the required version (26.5) is installed.
+#
+# Usage (from any directory):
+#
+#   /bin/bash check.xcode_version.sh
+#     lists installed Xcode versions, exit 0 when required one is installed,
+#     otherwise prints install instructions and exit 1
+#
+#   TARGET_VERSION=26.4 /bin/bash check.xcode_version.sh
+#     the same but checks for different required version
+#
+#   /bin/bash check.xcode_version.sh --help
+#     prints only install instructions for required version and exit 0
 
 TARGET_VERSION="${TARGET_VERSION:-26.5}"
 
@@ -25,6 +37,40 @@ WHITE=$'\033[37m'
 BOLD=$'\033[1m'
 REVERSE=$'\033[7m'
 RESET=$'\033[0m'
+
+# Instructions how to get required Xcode version,
+# printed on --help and when required version is not installed.
+function print_help {
+    cat <<EEE
+
+${YELLOW}${BOLD}  WARNING:${RESET}
+${YELLOW}    for releasing to iphone 8 with iOS 16.7.16
+    we need Xcode version ${TARGET_VERSION}${RESET}
+${CYAN}
+    go to https://developer.apple.com/download/all/${RESET}
+    search "Xcode ${TARGET_VERSION}"
+    download file: "Xcode ${TARGET_VERSION} Apple silicon.xip"
+    unzip that file - normaly just by executing it
+    sudo ditto ~/Downloads/Xcode.app /Applications/Xcode-${TARGET_VERSION}.app
+
+    List all installed version of xcode:
+      ${BOLD}ls -d /Applications/Xcode*.app 2>/dev/null${RESET}
+
+EEE
+}
+
+while [[ "${#}" -gt 0 ]]; do
+    case "${1}" in
+        --help|-h)
+            print_help
+            exit 0
+            ;;
+        *)
+            echo "${0} error: unknown argument >${1}<, only --help is supported"
+            exit 1
+            ;;
+    esac
+done
 
 cat <<EEE
 ${BOLD}Checking installed Xcode versions...${RESET}
@@ -92,28 +138,12 @@ if [[ "${INSTALLED_COUNT}" -eq 0 ]]; then
 fi
 
 echo ""
-
+FOUND_TARGET=0
 if [[ "${FOUND_TARGET}" -eq 1 ]]; then
     echo "${GREEN}${BOLD}SUCCESS:${RESET} Required Xcode version ${YELLOW}${TARGET_VERSION}${RESET} is installed."
     exit 0
 else
     echo "${0} error: Required Xcode version TARGET_VERSION=>${TARGET_VERSION}< is NOT INSTALLED."
-    cat <<EEE
-
-${YELLOW}${BOLD}  WARNING:${RESET}
-${YELLOW}    for releasing to iphone 8 with iOS 16.7.16${RESET}
-${YELLOW}    we need Xcode version ${TARGET_VERSION}${RESET}
-${CYAN}
-    go to https://developer.apple.com/download/all/${RESET}
-    search "Xcode ${TARGET_VERSION}"${RESET}
-    download file: "Xcode ${TARGET_VERSION} Apple silicon.xip"
-    unzip that file - normaly just by executing it
-    sudo ditto ~/Downloads/Xcode.app /Applications/Xcode-26.5.app
-${RESET}
-
-    List all installed version of xcode:
-      ${BOLD}ls -d /Applications/Xcode*.app 2>/dev/null${RESET}
-
-EEE
+    print_help
     exit 1
 fi
