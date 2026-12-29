@@ -1,7 +1,4 @@
-// to install go to: https://stopsopa.github.io//pages/bash/index.html#xx
-
-// viewer       : https://stopsopa.github.io/viewer.html?file=%2Fpages%2Fbash%2Fxx%2Fxx-template.cjs
-// github edit  : https://github.com/stopsopa/stopsopa.github.io/blob/master/pages/bash/xx/xx-template.cjs
+// github edit  : https://github.com/stopsopa/xx/edit/main/templates/xx.ts
 
 // in order to run any xx command with custom export env var:
 // (shopt -s expand_aliases; export ENVFILE=.env.ci; xx "docker up")
@@ -37,12 +34,43 @@ const esc = `printf '\n${GREEN}Press any key to continue (Esc to exit)...${RESET
 IFS= read -r -n1 k 2>/dev/null||IFS= read -r k;stty "$old"
 [ "$k" = "$(printf '\\033')" ]&&exit 0;`;
 
-module.exports = (setup) => {
+type Command = {
+  // required. Shell script, written to xx_generated.sh and executed with /bin/bash
+  command: string;
+  // default: name of the command. Shown under the menu for the selected row
+  description?: string;
+  // default: false = run straight away
+  // true = ask "Run command?" first (XX_CONFIRM=false skips the question)
+  confirm?: boolean;
+  // default: false = executed with /bin/bash as a separate process
+  // true = sourced in the current shell (cd, export, source venv/bin/activate stay after it ends)
+  source?: boolean;
+  // default: 0. Lower goes first: negative = top, positive = bottom
+  // commands with the same order stay in the order of this file
+  order?: number;
+};
+
+type Commands = Record<string, Command>;
+
+type Ctx = {
+  // arguments given after the name of the command: xx <name> [args]
+  args: string[];
+  // directory xx was called in. The script of the command is executed there,
+  // also when this file lives somewhere else (xx --config <path>, XX_CONFIG)
+  cwd: string;
+  // absolute path of this file
+  configPath: string;
+  // absolute path of the directory of this file, to reach files living next to it:
+  //   command: `/bin/bash "${ctx.configDir}/xx/tool.sh" "\${@}"`
+  configDir: string;
+};
+
+export default (setup: Commands, ctx: Ctx): Commands => {
   return {
     help: {
       command: `
-set -e  
-        
+set -e
+
 cat <<EEE
 
   🐙 GitHub: $(git ls-remote --get-url origin | awk '{\$1=\$1};1' | tr -d '\\n' | sed -E 's/git@github\\.com:([^/]+)\\/(.+)\\.git/https:\\/\\/github.com\\/\\1\\/\\2/g')
@@ -89,7 +117,7 @@ EEE
 echo -e "\n      Press enter to continue\n"
 read
 
-/bin/bash refresh-provisioning-profile.sh 
+/bin/bash refresh-provisioning-profile.sh
 `,
       description: `Refresh the Xcode development provisioning profile.`,
       confirm: false,
