@@ -84,6 +84,8 @@ one copy of the library, shared by both apps.
 - `check.xcode_version.sh`: lists installed Xcode versions and checks for the required one.
 - `check.provision.sh`: finds the built app's provisioning profile and shows when it expires.
 - `refresh-provisioning-profile.sh`: clears the provisioning profiles so Xcode issues a fresh one.
+- `iphone.sh`: builds `sanemp3` and installs it on connected iPhones (`xx iphone`, menu to pick
+  the phone, or argument `all` / name / UDID / `--list`).
 - `xx.ts`: command definitions for the `xx` task runner.
 
 ## Other things in the repo

@@ -82,6 +82,13 @@ EEE
       source: false,
       confirm: false,
     },
+    [`iphone`]: {
+      command: `
+set -e
+/bin/bash "${ctx.configDir}/iphone.sh" "\${@}"
+`,
+      description: `Build sanemp3 and install it on connected iPhones: menu, or argument: all | <name> | <UDID> | --list  [iphone.sh]`,
+    },
     [`provision.check`]: {
       command: `
 cat <<EEE
