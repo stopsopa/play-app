@@ -39,6 +39,10 @@ one copy of the library, shared by both apps.
   theme), every screen drawn with named UI elements, and a file-by-file map. Use its
   CAPITALISED element names when talking about the UI.
 
+- [PUSH_TO_IPHONE.md](PUSH_TO_IPHONE.md): how the app gets onto real phones with `xx iphone`
+  (`iphone.sh`): detection, build and install for iOS 17+ and for older phones, requirements,
+  provisioning profile, troubleshooting.
+
 ### Background and history
 
 - [PLAN.md](PLAN.md): the original product brief for `sanemp3`: what the app should do and
@@ -85,7 +89,9 @@ one copy of the library, shared by both apps.
 - `check.provision.sh`: finds the built app's provisioning profile and shows when it expires.
 - `refresh-provisioning-profile.sh`: clears the provisioning profiles so Xcode issues a fresh one.
 - `iphone.sh`: builds `sanemp3` and installs it on connected iPhones (`xx iphone`, menu to pick
-  the phone, or argument `all` / name / UDID / `--list`).
+  the phone, or argument `all` / name / UDID / `--list`). Described in
+  [PUSH_TO_IPHONE.md](PUSH_TO_IPHONE.md): two paths (iOS 17+ and older phones), requirements,
+  provisioning, troubleshooting.
 - `xx.ts`: command definitions for the `xx` task runner.
 
 ## Other things in the repo
